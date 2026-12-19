@@ -26,18 +26,32 @@ Trois API : **Main** (catalogue), **Metrics** (statistiques d'usage), **Tabular*
 
 ## Checklist
 
-- [ ] Utiliser la production `https://www.data.gouv.fr/api/1/` ; la démo `https://demo.data.gouv.fr/api/1/` uniquement pour des tests — valide : `curl -sf 'https://www.data.gouv.fr/api/1/datasets/?page_size=1' | jq '.total'`
-- [ ] Préférer les UUIDs des réponses GET aux slugs (les slugs changent) ; lien stable vers la dernière ressource : `GET /datasets/r/{id}/`
-- [ ] Résoudre l'UUID de ressource avant Tabular : `curl -sf 'https://www.data.gouv.fr/api/1/datasets/{id}/' | jq -r '.resources[].id'` — ne jamais inventer `{rid}`
-- [ ] Paginer en suivant `next_page` jusqu'à vide ; respecter `X-RateLimit-Remaining` (backoff si faible) ; réponse = `data`, `page`, `page_size`, `total`, `next_page`
-- [ ] `GET /datasets/` masque par défaut archived/deleted/private : passer les paramètres explicitement quand il faut une vue complète
-- [ ] Metrics : modèles **au pluriel** (`datasets`, `organizations`, `resources`, `site`) ; le singulier renvoie 404 — valide : `curl -sf 'https://metric-api.data.gouv.fr/api/datasets/data/?page_size=1' | jq '.data | length'`
-- [ ] Tabular dans l'ordre : `/api/resources/{rid}/` → `/profile/` (types, stats) → `/swagger/` (opérateurs autorisés) → `/data/` (`page_size` max **50**)
-- [ ] Agrégations Tabular (`__groupby`, `__sum`, `__count`…) uniquement sur les ressources autorisées : vérifier `GET https://tabular-api.data.gouv.fr/api/aggregation-exceptions/` d'abord ; colonnes JSON : seulement `__isnull`/`__isnotnull`
-- [ ] Filtres Tabular : `column__exact`, `__contains`, `__in`, `__less`, `__greater`, `__isnull`… ; tri : `column__sort=asc|desc` ; lecture par colonnes : `columns=col1,col2`
 - [ ] Ne jamais logger ni répercuter `X-API-KEY` ; écritures (POST/PUT/PATCH/DELETE) seulement sur intention explicite de l'utilisateur **et** clé configurée ; clé sous forme `<token>` dans les exemples
 - [ ] Erreurs : 401/403 → distinguer clé absente vs permissions insuffisantes ; 404 → revérifier id vs slug puis recherche
 - [ ] En cas de divergence avec ce fichier, faire autorité le Swagger live : `https://www.data.gouv.fr/api/1/swagger.json`, `https://metric-api.data.gouv.fr/api/doc`, `https://tabular-api.data.gouv.fr/api/doc`
+
+## Checklist conditionnelle
+
+### Catalogue et ressources
+
+- [ ] Utiliser la production `https://www.data.gouv.fr/api/1/` ; la démo `https://demo.data.gouv.fr/api/1/` uniquement pour des tests — valide : `curl -sf 'https://www.data.gouv.fr/api/1/datasets/?page_size=1' | jq '.total'`
+- [ ] Préférer les UUIDs des réponses GET aux slugs (les slugs changent) ; lien stable vers la dernière ressource : `GET /datasets/r/{id}/`
+- [ ] Paginer en suivant `next_page` jusqu'à vide ; respecter `X-RateLimit-Remaining` (backoff si faible) ; réponse = `data`, `page`, `page_size`, `total`, `next_page`
+- [ ] `GET /datasets/` masque par défaut archived/deleted/private : passer les paramètres explicitement quand il faut une vue complète
+
+### Métriques
+
+- [ ] Metrics : modèles **au pluriel** (`datasets`, `organizations`, `resources`, `site`) ; le singulier renvoie 404 — valide : `curl -sf 'https://metric-api.data.gouv.fr/api/datasets/data/?page_size=1' | jq '.data | length'`
+
+### Données tabulaires
+
+- [ ] Résoudre l'UUID de ressource avant Tabular : `curl -sf 'https://www.data.gouv.fr/api/1/datasets/{id}/' | jq -r '.resources[].id'` — ne jamais inventer `{rid}`
+- [ ] Tabular dans l'ordre : `/api/resources/{rid}/` → `/profile/` (types, stats) → `/swagger/` (opérateurs autorisés) → `/data/` (`page_size` max **50**)
+- [ ] Agrégations Tabular (`__groupby`, `__sum`, `__count`…) uniquement sur les ressources autorisées : vérifier `GET https://tabular-api.data.gouv.fr/api/aggregation-exceptions/` d'abord ; colonnes JSON : seulement `__isnull`/`__isnotnull`
+- [ ] Filtres Tabular : `column__exact`, `__contains`, `__in`, `__less`, `__greater`, `__isnull`… ; tri : `column__sort=asc|desc` ; lecture par colonnes : `columns=col1,col2`
+
+## Checklist optionnelle
+
 - [ ] Conseil producteur (préparation/documentation juridique) : s'appuyer sur les guides officiels (guide qualité, guide juridique) — jamais de conseil juridique automatisé
 
 ## Renvois

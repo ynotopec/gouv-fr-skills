@@ -23,8 +23,9 @@ metadata:
 
 ## Checklist
 
+- [ ] Depuis le projet cible, définir `SKILL_DIR` comme le chemin absolu du dossier de ce skill (celui qui contient `SKILL.md`).
 - [ ] Interroger l'API canonique `https://messervices.cyber.gouv.fr/api/guides` ; retenir `.langue == "FR"` + les identifiants anglais sans équivalent français de [`scripts/included-english-guide-ids.json`](scripts/included-english-guide-ids.json) ; chercher mots-clés et synonymes du sujet dans `nom`, `description`, `thematique`, `collections`, `besoins` (ex. « SSO » → OpenID Connect) ; `collections`/`besoins` permettent de restreindre par public ou objectif (`ETRE_SENSIBILISE`, `REAGIR`, `SECURISER`, `SE_FORMER`)
-- [ ] Utiliser [`references/catalogue.md`](references/catalogue.md) comme instantané hors ligne uniquement (date de scan en tête), jamais comme source plus fraîche que l'API ; le regénérer et le valider avec `bash scripts/generate-catalogue.sh`
+- [ ] Utiliser [`references/catalogue.md`](references/catalogue.md) comme instantané hors ligne uniquement (date de scan en tête), jamais comme source plus fraîche que l'API ; le regénérer et le valider avec `bash "$SKILL_DIR/scripts/generate-catalogue.sh"`
 - [ ] Question relevant du code → aiguiller vers `fr-gov-secure-coding-rules` (ou la skill upstream pour les valeurs exactes) ; ne pas refaire le travail de digestion règle par règle depuis les PDF
 - [ ] Présenter les guides pertinents : titre exact (`nom`), `dateMiseAJour`, collections, besoins, thématique, URL de la fiche (`https://messervices.cyber.gouv.fr/guides/<id>`) ; si plusieurs, du plus récent au plus ancien, en signalant les recouvrements (ex. TLS 2020 et Transition post-quantique de TLS 1.3 2026)
 - [ ] Consulter le contenu si demandé : vue d'ensemble → champ `description` de l'API (HTML à convertir en texte avant citation) ; question précise → URLs exactes de `documents[].url`, télécharger les PDF, `pdftotext -layout guide.pdf guide.txt`, aller à la liste récapitulative des recommandations (souvent en fin de document) ; ne jamais reconstruire une URL de document ni parser la page HTML de la fiche

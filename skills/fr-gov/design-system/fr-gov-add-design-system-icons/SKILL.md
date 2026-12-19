@@ -23,6 +23,7 @@ Les assets visuels du DSFR (pictogrammes SVG, icônes, motifs décoratifs) sont 
 
 ## Checklist
 
+- [ ] Depuis le projet cible, définir `SKILL_DIR` comme le chemin absolu du dossier de `fr-gov-set-up-design-system` (celui qui contient `SKILL.md`).
 - [ ] Installer le paquet officiel : `npm install @gouvfr/dsfr` (aucun dépôt séparé)
 - [ ] Pictogrammes : référencer `dist/artwork/pictograms/<thème>/*.svg` ; thèmes réels : `accessibility`, `buildings`, `digital`, `document`, `environment`, `health`, `institutions`, `leisure`, `map`, `system` (pas `systeme`)
 - [ ] Fonds décoratifs : `dist/artwork/background/ovoid.svg`, `light.svg`, `dark.svg`, `system.svg`
@@ -30,6 +31,6 @@ Les assets visuels du DSFR (pictogrammes SVG, icônes, motifs décoratifs) sont 
 - [ ] Icônes : importer explicitement `dist/utility/icons/icons.min.css` (1044 classes `fr-icon-*`) — `dsfr.min.css` seul n'en définit aucune
 - [ ] Nommage : `fr-icon-*` uniquement ; `fr-fi-*` ne survit que comme modificateurs `fr-fi--sm/md/lg` (`fr-fi-checkbox-line` n'existe pas → `fr-icon-checkbox-line`)
 - [ ] Icônes sociales récentes (Bluesky, etc.) : vérifier la classe dans le CSS de la version épinglée avant usage
-- [ ] Chaque classe `fr-*` utilisée existe dans le CSS officiel — valide : `python3 ../fr-gov-set-up-design-system/scripts/verify_dsfr.py page.html`
+- [ ] Chaque classe `fr-*` utilisée existe dans le CSS officiel — valide : `python3 "$SKILL_DIR/scripts/verify_dsfr.py" page.html`
 - [ ] Accessibilité : `alt` descriptif obligatoire sur les images signifiantes ; `alt=""` + `aria-hidden="true"` pour le purement décoratif
 - [ ] Les images rendent (chemin `dist/artwork/...` correct, asset en HTTP 200)

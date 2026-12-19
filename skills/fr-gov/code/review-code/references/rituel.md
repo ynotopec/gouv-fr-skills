@@ -14,7 +14,7 @@ la demande :
   signaler toute mutation inattendue ;
 - **JOURNAL** : créer ou compléter `hygiene-log.md`, si c'est demandé ;
 - **REMÉDIATION** : refactoriser dans le périmètre demandé, puis re-tester et
-  re-mesurer — livraison selon l'item « Livraison » de la checklist dans `../SKILL.md`.
+  re-mesurer — livraison selon l'item « Livraison » de la checklist conditionnelle dans `../SKILL.md`.
 
 Déroulé en quatre temps :
 

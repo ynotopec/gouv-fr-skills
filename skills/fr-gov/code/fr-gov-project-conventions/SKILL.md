@@ -2,7 +2,7 @@
 
 name: fr-gov-project-conventions
 description: Naming, TypeScript strict, branches, commit conventions
-version: 0.2.0
+version: 0.2.1
 license: MIT
 author: ynotopec
 platforms: [linux, macos]
@@ -23,19 +23,20 @@ Règles transverses des projets Fabrique Numérique. Language-agnostic sauf ment
 
 ## Checklist
 
-- [ ] Branche `<type>/<kebab-desc>#<ticket>` ; types : `feat`, `fix`, `hotfix`, `tech`, `docs`, `refactor` — valide : `bash scripts/validate-branch.sh`
+- [ ] Depuis le projet cible, définir `SKILL_DIR` comme le chemin absolu du dossier de ce skill (celui qui contient `SKILL.md`).
+- [ ] Depuis la racine du projet : `bash "$SKILL_DIR/scripts/check-project.sh"` (branche et nommage). Branche `<type>/<kebab-desc>#<ticket>` : `feat`, `fix`, `hotfix`, `tech`, `docs`, `refactor`
 - [ ] Commits en Conventional Commits (français accepté)
-- [ ] Fichiers/dossiers en `kebab-case` ; fichiers Vue en `PascalCase`, 2 mots minimum (sauf `App.vue`) — valide : `bash scripts/check-folders.sh`
+- [ ] Fichiers et dossiers en `kebab-case` sauf noms imposés par les outils ; composants Vue en `PascalCase`, deux mots minimum sauf `App.vue`
 - [ ] Noms explicites : booléens `is/hasXxx`, dates `xxxDate`/`xxxAt`, constantes `SCREAMING_SNAKE_CASE` ; anglais sauf terme métier clarifié (`demarche`, `affaire`)
 - [ ] TypeScript en mode `strict` ; `enum` et `namespace` bannis (émettent du JS runtime)
 - [ ] Fonctions ≤ 20 lignes et un seul objectif ; lignes ≤ 120 ; retour anticipé plutôt qu'imbrication profonde
 - [ ] Erreurs jamais avalées : logger puis re-throw ; erreurs typées (`class X extends Error`)
 - [ ] `async/await` plutôt que `.then()` ; constantes nommées, pas de nombres magiques
 - [ ] Toute dépendance : version stable épinglée (jamais `@latest`/`@master`), maintenue (< 12 mois), Security.md présent, taille bundle vérifiée
-- [ ] GitHub Actions épinglées par SHA de commit (défaut : tag majeur explicite)
+- [ ] GitHub Actions : appliquer les règles de `fr-gov-set-up-github-actions-ci`
 - [ ] Cible par défaut : Cloud Pi Native (K8s/OpenShift rootless dès le jour 1)
 - [ ] Avant production : Docker multi-stage non-root avec healthchecks ; logs JSON structurés avec `request_id` ; endpoints `/health` et `/readiness` ; OpenAPI auto-généré ; plan de rollback documenté ; tests unitaires + intégration dès le jour 1 ; async pour I/O, file pour CPU-intensive
-- [ ] Validation d'entrées : Pydantic (FastAPI) ou Prisma (NestJS/Fastify) ; CORS restreint ; auth JWT/OAuth2 ; migrations uniquement via `prisma migrate dev`, jamais éditées à la main
+- [ ] Valider les entrées avant tout accès aux données ; CORS restreint ; auth JWT/OAuth2. Validation et migrations : voir `fr-gov-choose-tech-stack`
 - [ ] Architecture modulaire, API découplée de la logique IA
 - [ ] ESLint remplace Prettier (`@antfu/eslint-config` seul) ; Ruff remplace black, flake8, isort et pyupgrade
 - [ ] Logs : messages en français pour les projets français, clés structurées en anglais

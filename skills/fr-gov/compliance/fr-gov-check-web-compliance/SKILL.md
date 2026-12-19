@@ -24,13 +24,14 @@ metadata:
 
 ## Checklist
 
+- [ ] Depuis le projet cible, définir `SKILL_DIR` comme le chemin absolu du dossier de `fr-gov-set-up-design-system` (celui qui contient `SKILL.md`).
 - [ ] Documenter l'échantillon : accueil, contact, mentions légales, page d'accessibilité, plan du site, aide, authentification (celles qui existent), une page par type de service, un document téléchargeable par type, toutes les pages d'un processus, des pages de présentation distincte, et au moins 10 % de pages tirées au hasard
 - [ ] Valider un critère seulement s'il l'est sur toutes les pages de l'échantillon ; un seul élément en échec l'invalide ; un critère est applicable dès qu'il l'est sur une page
 - [ ] Distinguer taux de conformité (critères validés / applicables) et taux moyen du service (moyenne des taux par page) ; les documenter séparément dans le rapport
 - [ ] Marquer « non applicable » uniquement pour contenu absent, contenu exempté, ou dérogation charge disproportionnée assortie d'une alternative numérique accessible ; jamais confondre avec « non évalué »
 - [ ] RGAA 4.1.2 : appliquer la liste complète des 105 critères, intitulés officiels non reformulés : [rgaa-checklist](references/rgaa-checklist.md) ; revérifier la version en vigueur avant un audit officiel (RGAA 5 annoncé fin 2026)
 - [ ] Critères de la thématique Scripts : déclarer l'environnement de test (navigateur + technologies d'assistance) ; sans environnement déclaré, ces critères sont non évalués, jamais comptés conformes
-- [ ] DSFR : composants et tokens officiels uniquement ; toute personnalisation justifiée ; vérifier les classes `fr-*` contre le CSS officiel — valide : `python3 skills/fr-gov/design-system/fr-gov-set-up-design-system/scripts/verify_dsfr.py <page>.html` (skill `fr-gov-set-up-design-system`)
+- [ ] DSFR : composants et tokens officiels uniquement ; toute personnalisation justifiée ; vérifier les classes `fr-*` contre le CSS officiel — valide : `python3 "$SKILL_DIR/scripts/verify_dsfr.py" <page>.html` (skill `fr-gov-set-up-design-system`)
 - [ ] RGPD : appliquer les 20 points avec articles : [rgpd-checklist](references/rgpd-checklist.md) ; traquer en priorité base légale absente, conservation non appliquée techniquement, absence de procédure de violation à 72 h, données réelles en environnement de test
 - [ ] Dégrossir l'accessibilité avec des outils automatisés, jamais pour conclure : `npx pa11y <url> --standard WCAG2AA --reporter cli` et `npx @axe-core/cli <url> --exit` ; le reste est manuel (DOM, clavier, technologies d'assistance)
 - [ ] Repérer les traceurs tiers déposés sans consentement — ex. : `grep -rniE "googletagmanager|gtag\(|hotjar|facebook\.net|matomo" src/ public/` ; bandeau cookies : `fr-gov-configure-cookie-consent`

@@ -26,12 +26,12 @@ Stack unifiée recommandée par la Fabrique Numérique : interopérabilité, mai
 - [ ] Prérequis : pnpm 10.x (`corepack enable pnpm`), proto (gestionnaire de versions), uv ≥ 0.4 (Python)
 - [ ] Lancement : Vue 3/DSFR `pnpm create vue-dsfr` ; FastAPI `uv init` ; NestJS `pnpm create nest-app` ; Fastify `pnpm create fastify-app`
 - [ ] Front : Vue 3 ou Nuxt 3 + `@gouvminint/vue-dsfr`, VueRouter, Pinia, Vite, UnoCSS ; tests Vitest + Vue Testing Library + Jest DOM, e2e Playwright, UI Storybook ; dates via date-fns
-- [ ] Back Node : Fastify (préféré) ou NestJS ; ORM Prisma ; validation `@sinclair/typebox` ; logging pino / nestjs-pino ; OpenAPI `@fastify/swagger` ou `@nestjs/swagger`
+- [ ] Node : Fastify (JSON Schema via TypeBox) ou NestJS (DTO validés via `ValidationPipe`) ; Prisma pour la persistance, pas la validation HTTP ; pino / nestjs-pino. OpenAPI : `fr-gov-scaffold-backend-api`
 - [ ] Back Python : FastAPI ; ORM SQLAlchemy ou Tortoise ; validation Pydantic v2 ; uv (`pyproject.toml` + `uv.lock`)
 - [ ] TypeScript strict : `enum`, `namespace`, `any` proscits ; `as const` pour les littéraux immuables ; Zod pour la validation runtime ; `interface` pour les contrats, `type` pour les unions
 - [ ] Versions épinglées : Node 24.x LTS via `.prototools` + `engines`, pnpm 10.x, Python 3.12+, TypeScript dernier stable — pnpm uniquement, jamais `npm`
 - [ ] Monorepo : pnpm workspaces `apps/` + `packages/`, Turborepo, configs partagées (`eslint-config`, `tsconfig`, types) dans `packages/`
-- [ ] Prisma : modèles `PascalCase` singulier, champs `camelCase` mappés en `snake_case` via `@map`, tables pluriel via `@@map` ; migrations uniquement via `prisma migrate dev`/`deploy`, jamais éditées à la main ; singleton PrismaClient ; seeding via `prisma/seed.ts`
+- [ ] Prisma : modèles `PascalCase` singulier, champs `camelCase` mappés en `snake_case` via `@map`, tables pluriel via `@@map` ; créer en développement avec `prisma migrate dev`, appliquer les migrations versionnées en CI/production avec `prisma migrate deploy` ; jamais de `dev` en production ; singleton PrismaClient ; seeding via `prisma/seed.ts`
 - [ ] Prisma 7+ : générateur `prisma-client` (pas `prisma-client-js`, déprécié), chemin `output` explicite, TypeScript généré dans le projet — valide : `npx prisma validate`
 - [ ] Dates : stocker et comparer en UTC, conversion locale uniquement à l'affichage, ISO 8601 avec millisecondes, validation côté client ET serveur
 - [ ] ESLint `@antfu/eslint-config` remplace Prettier ; flat config depuis ESLint v9 (pas de `.eslintrc`) ; désactiver `no-irregular-whitespace` pour les espaces insécables français — détail : `fr-gov-configure-linting`

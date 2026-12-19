@@ -23,6 +23,7 @@ Faire passer une application de son dépôt GitHub à un namespace CPiN, et diag
 
 ## Checklist
 
+- [ ] Depuis le projet cible, définir `SKILL_DIR` comme le chemin absolu du dossier de `fr-gov-create-helm-chart` (celui qui contient `SKILL.md`).
 - [ ] Application éligible : Linux, **stateless**, configuration par variables d'environnement (même image partout), **rootless**, filesystem en **lecture seule**, ports > 1024, logs sur stdout (JSON ou GELF), Dockerfile dans le dépôt — corriger d'abord ce qui manque ; la Service Team aide mais ne fait pas à la place (*Build it, You run it*)
 - [ ] Modèle mental respecté : chaîne **primaire** (GitHub, CI, releases) contrôle et publie ; GitLab DSO (secondaire) reconstruit, analyse, signe et pousse dans Harbor ; ArgoCD déploie le dépôt d'infra ; le flux part toujours du GitLab interne ; la **console** est la source de vérité — ce qui est modifié ailleurs est écrasé
 - [ ] Projet créé dans la console : un projet = une application, rattaché à une organisation ; **le nom ne peut plus changer** ; équipe et rôles ajoutés
@@ -34,7 +35,7 @@ Faire passer une application de son dépôt GitHub à un namespace CPiN, et diag
 - [ ] Secrets applicatifs via Vault/VSO (`VaultStaticSecret`, `vaultAuthRef: vault-auth`, mount `<organisation>-<projet>`) ou SOPS/age ; jamais en ConfigMap ni dans Git
 - [ ] Plusieurs branches/dépôts sur un environnement : fonctionnalité **Déploiements** (beta, console ≥ 9.25.0) ; dès qu'un déploiement existe il écrase la config des dépôts d'infra et les autres environnements ne sont plus régénérés — tout reporter avant d'en créer un
 - [ ] Observabilité : Loki/Grafana (logs 6 mois), Prometheus (métriques 1 an en prod), dashboards *as code* dans le dépôt `infra-observability` (branche `main`)
-- [ ] Avant de livrer : `helm template … | uv run --with pyyaml scripts/check-cpin-rules.py` (skill `fr-gov-create-helm-chart`) — règles en **audit en dev/preprod, bloquantes en prod** ; somme des `limits` ≤ quota ; NetworkPolicy pour tout flux hors règles injectées (same-namespace, ingress, logging, monitoring)
+- [ ] Avant de livrer : `helm template … | uv run --with pyyaml "$SKILL_DIR/scripts/check-cpin-rules.py"` (skill `fr-gov-create-helm-chart`) — règles en **audit en dev/preprod, bloquantes en prod** ; somme des `limits` ≤ quota ; NetworkPolicy pour tout flux hors règles injectées (same-namespace, ingress, logging, monitoring)
 - [ ] Bloqué ? Consulter [depannage.md](references/depannage.md) (symptôme → cause → action)
 - [ ] Inconnues à demander à la Service Team : route vs Ingress, quotas chiffrés, adresses de proxy ; le nom du fichier de pipeline (`.gitlab-ci-dso.yaml` vs `.yml`) varie selon les docs CPiN — vérifier sur votre instance
 

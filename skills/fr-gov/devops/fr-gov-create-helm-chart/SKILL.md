@@ -23,6 +23,7 @@ Chart qui passe les contraintes OpenShift et les politiques Kyverno de CPiN : sq
 
 ## Checklist
 
+- [ ] Depuis le projet cible, définir `SKILL_DIR` comme le chemin absolu du dossier de ce skill (celui qui contient `SKILL.md`).
 - [ ] Copier le `template/` de `this-is-tobi/helm-charts` (squelette à copier et renommer, pas une dépendance ; les charts publiés par tobi peuvent être déclarés en `dependencies`)
 - [ ] Renommage complet : `chartname` et `servicename` partout, y compris `NOTES.txt`, `values.schema.json`, `test-values*.yaml`, `README.md` et le dossier `templates/servicename/` — sinon `nil pointer evaluating interface {}.deploymentType`
 - [ ] Composant supplémentaire : copier le dossier de templates **et** le bloc de values, puis ajouter `include "helper.component.validate"` dans `templates/validation.yaml` ; `enabled: false` du parent ne désactive pas les sous-charts (ils ont leur propre `enabled`)
@@ -37,7 +38,7 @@ Chart qui passe les contraintes OpenShift et les politiques Kyverno de CPiN : sq
 - [ ] Dépendances (postgres, redis, CNPG) : `alias` + `condition: <alias>.enabled` ; `HELM_REPOS`/`chart-repos` pour celles en HTTP ; registres publics autorisés : docker.io, registry.redhat.io, quay.io, ghcr.io ; hostname Harbor exact à déclarer dans `CPIN_ALLOWED_REGISTRIES` (liste séparée par des virgules)
 - [ ] Un fichier par environnement : `values-<env>.yaml` (la console remplace `<env>` par le nom de l'environnement)
 - [ ] `helm lint .` passe avant toute autre modification ; README régénéré (helm-docs) : `lint-helm` échoue si le README diffère du rendu
-- [ ] Vérification : `helm template <release> . -f values-cpin.yaml -f values-<env>.yaml | uv run --with pyyaml scripts/check-cpin-rules.py` — sortie 0. Règles en **audit en dev/preprod, bloquantes en prod** : rendu propre ici sans garantie absolue
+- [ ] Vérification : `helm template <release> . -f values-cpin.yaml -f values-<env>.yaml | uv run --with pyyaml "$SKILL_DIR/scripts/check-cpin-rules.py"` — sortie 0. Règles en **audit en dev/preprod, bloquantes en prod** : rendu propre ici sans garantie absolue
 - [ ] Auto-tests du vérificateur : `python3 -m unittest discover -s tests` (credentials synthétiques)
 - [ ] `version` (chart) ≠ `appVersion` : ne pas bumper à la main — `update-helm-chart` (`RUN_MODE: local`) le fait au release ; publication OCI via `release-helm-local` ; tag qui bouge à chaque livraison (tag inchangé = aucun diff ArgoCD = pas de redéploiement)
 - [ ] Noms de ressources courts, suffixe par type (`-svc`, `-dep`, `-sts`, `-cm`, `-cj`, `-pvc`), environnement en préfixe — trop longs, ils bloquent le déploiement sur OpenShift

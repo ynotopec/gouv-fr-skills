@@ -23,6 +23,7 @@ Le DSFR est le design system officiel de l'administration française : installat
 
 ## Checklist
 
+- [ ] Depuis le projet cible, définir `SKILL_DIR` comme le chemin absolu du dossier de ce skill (celui qui contient `SKILL.md`).
 - [ ] Usage réservé aux services de l'État (conditions d'utilisation du DSFR)
 - [ ] Installer le paquet réel `npm install @gouvfr/dsfr` et servir son `dist/` complet plutôt que recoder le CSS à la main ; conserver `dist/fonts/` et `dist/icons/` (référencés par URLs relatives dans les feuilles de style, sinon 404)
 - [ ] CGU ≥ v1.15.0 : le postinstall npm exige l'acceptation des CGU ; GitHub Releases ne distribue plus de zip — passer par NPM ou jsDelivr
@@ -32,6 +33,6 @@ Le DSFR est le design system officiel de l'administration française : installat
 - [ ] Thème : bascule automatique selon `prefers-color-scheme` ; forcer avec `data-fr-scheme="light"` ou `"dark"`
 - [ ] Ne jamais inventer les classes (vérifiées contre le CSS 1.15.4) : bouton primaire = `fr-btn` seul (`fr-btn--primary` N'EXISTE PAS) ; skiplinks = `fr-skiplinks` + `fr-skiplinks__list` ; breadcrumb = `fr-breadcrumb__list`/`__link` (pas `__item`) ; tagline header = `fr-header__service-tagline` ; callout = `fr-callout` (+ `__title`, `__text`, modificateurs couleur palette DSFR), alertes info/success/error/warning = `fr-alert fr-alert--<type>` ; footer liens = `<ul class="fr-footer__content-list">` avec `<li>` sans classe et `<a class="fr-footer__content-link">`
 - [ ] Pas de composant « hero » en 1.15.4 : `fr-hero*` N'EXISTENT PAS — bandeau titre = `<h1>` + `<p class="fr-text--lead">` + `<div class="fr-btns-group fr-btns-group--inline-md">`
-- [ ] Le CSS officiel est la seule source de vérité : chaque classe `fr-*` du HTML comparée aux sélecteurs réels de `dsfr.min.css` + `utility.min.css` — valide : `python3 scripts/verify_dsfr.py <fichier>` (zéro classe inconnue, zéro asset manquant, code retour 0 ; sans classe `fr-*`, contrôle non évalué → retour 1, marquer sans objet dans le rapport)
+- [ ] Le CSS officiel est la seule source de vérité : chaque classe `fr-*` du HTML comparée aux sélecteurs réels de `dsfr.min.css` + `utility.min.css` — valide : `python3 "$SKILL_DIR/scripts/verify_dsfr.py" <fichier>` (zéro classe inconnue, zéro asset manquant, code retour 0 ; sans classe `fr-*`, contrôle non évalué → retour 1, marquer sans objet dans le rapport)
 - [ ] Navigateur indisponible (Chromium ou `libglib-2.0` manquant, sans sudo) : suivre [references/verify-no-browser.md](references/verify-no-browser.md)
 - [ ] Le script ne vérifie que les classes CSS et assets locaux : il ne certifie ni la conformité DSFR globale, ni le RGAA, ni les URLs distantes ; avec navigateur dispo, comparer visuellement avec systeme-de-design.gouv.fr
