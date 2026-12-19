@@ -143,6 +143,9 @@ n'est jamais supprimée par l'installateur. `--migrate` fonctionne aussi avec
   voisins ; détailler les conditions et exclusions dans `## Quand utiliser`.
 - Chaque skill porte une section `## Quand utiliser` (déclencheurs, et
   « Ne pas utiliser pour » quand un skill voisin traite le sujet)
+- Chaque skill expose une `## Checklist` (contrôles obligatoires, items `- [ ]`) ;
+  les contrôles facultatifs sont séparés dans `## Checklist optionnelle`. Le format
+  est vérifié en CI par `scripts/check-skill-checklists.py`
 - Le workflow `Security` analyse l'historique complet avec Gitleaks ; les fichiers de secrets et le répertoire local `private/` sont ignorés par Git
 - Le champ `name:` de chaque skill correspond à son dossier, en kebab-case minuscule
   conforme au motif `^[a-z0-9]+(-[a-z0-9]+)*$` exigé par les validateurs de skills
@@ -160,6 +163,7 @@ Contrôle rapide de conformité :
 find skills/fr-gov -mindepth 2 -maxdepth 2 -type d \
   -exec sh -c '[ "$(basename "$1")" = "$(basename "$(dirname "$1")")" ] && echo "$1"' _ {} \;
 
+python3 scripts/check-skill-checklists.py
 ./scripts/test-install-skills.sh
 ```
 
