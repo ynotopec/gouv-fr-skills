@@ -9,11 +9,24 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-QUAND_UTILISER = re.compile(r'^## Quand utiliser\s*$', re.M)
-CHECKLIST = re.compile(r'^## Checklist\s*$', re.M)
-CHECKBOX = re.compile(r'^- \[ \] ', re.M)
-CHECKLIST_TITRES = re.compile(r'^## Checklist.*$', re.M)
-TITRES_VALIDES = ('## Checklist', '## Checklist optionnelle')
+TITLES = ("Quand utiliser", "Checklist", "Checklist conditionnelle", "Checklist optionnelle")
+
+
+def prose(src):
+    """Ignore le frontmatter et les blocs délimités, y compris les exemples imbriqués."""
+    lines = src.splitlines()
+    if lines and lines[0] == "---" and "---" in lines[1:]:
+        lines = lines[lines.index("---", 1) + 1:]
+    fence = None
+    for line in lines:
+        if fence:
+            if fence.fullmatch(line):
+                fence = None
+        elif match := re.match(r"^ {0,3}(`{3,}|~{3,})", line):
+            marker = match[1]
+            fence = re.compile(r" {0,3}" + marker[0] + "{%d,}" % len(marker) + r"\s*")
+        else:
+            yield line
 
 
 def relative(path: Path, root: Path) -> str:
@@ -27,15 +40,29 @@ def file_errors(path: Path, root: Path):
     src = path.read_text(encoding='utf-8')
     rel = relative(path, root)
     errs = []
-    if not QUAND_UTILISER.search(src):
-        errs.append(f'{rel}: section "## Quand utiliser" absente')
-    if not CHECKLIST.search(src):
-        errs.append(f'{rel}: section "## Checklist" absente')
-    for titre in CHECKLIST_TITRES.findall(src):
-        if titre.strip() not in TITRES_VALIDES:
-            errs.append(f'{rel}: titre de checklist non normal: {titre.strip()}')
-    if not CHECKBOX.search(src):
-        errs.append(f'{rel}: aucun item "- [ ]"')
+    sections = {}
+    current = None
+    for line in prose(src):
+        if match := re.match(r"^ {0,3}(#{1,2})\s+(.+)", line):
+            current = None
+            title = match[2].strip()
+            if match[1] == "##" and title in TITLES:
+                if title in sections:
+                    errs.append(f"{rel}: section répétée : {title}")
+                current = title
+                sections[title] = False
+            elif title.lower().startswith("checklist"):
+                errs.append(f"{rel}: titre de checklist non conforme : {title}")
+        elif current and current != TITLES[0] and re.match(r"^- \[ \] +\S", line):
+            sections[current] = True
+    for title in TITLES[:2]:
+        if title not in sections:
+            errs.append(f"{rel}: section absente : {title}")
+    for title in TITLES[1:]:
+        if title in sections and not sections[title]:
+            errs.append(f"{rel}: aucun item dans {title}")
+    if list(sections) != [title for title in TITLES if title in sections]:
+        errs.append(f"{rel}: ordre attendu : {', '.join(TITLES)}")
     return errs
 
 
