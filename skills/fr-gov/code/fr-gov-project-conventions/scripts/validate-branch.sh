@@ -46,7 +46,7 @@ fi
 
 # Check kebab-case description (before #)
 DESC="${REMAINDER%%#*}"
-TICKET="${REMAINDER##*#}"
+TICKET="${REMAINDER#*#}"
 
 if [[ "$DESC" == "$REMAINDER" ]]; then
   echo "FAIL: '$BRANCH' — missing ticket number after #"

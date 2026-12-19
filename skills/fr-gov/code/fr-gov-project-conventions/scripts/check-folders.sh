@@ -21,7 +21,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m'
 
 ISSUES=0
-VUE_ISSUES=0
+
 
 project_paths() {
   find "$TARGET" \( -type d \( -name '.*' ! -name '.' -o -name node_modules -o -name dist -o -name build \) -prune \) -o -type "$1" -print
@@ -32,6 +32,7 @@ check_kebab() {
   local path="$2"
 
   # Skip hidden files/dirs, node_modules, .git, dist, build, SKILL.md
+  case "$name" in README.md|CONTRIBUTING.md|AGENTS.md|CHANGELOG.md|LICENSE|Dockerfile|Makefile|BACKLOG.md|TESTS.md|FEEDBACK.md) return 0 ;; esac
   if [[ "$name" == .* ]] || [[ "$name" == "node_modules" ]] || [[ "$name" == ".git" ]] || [[ "$name" == "dist" ]] || [[ "$name" == "build" ]] || [[ "$name" == "SKILL.md" ]]; then
     return
   fi
@@ -53,7 +54,7 @@ check_vue() {
   local path="$2"
 
   # Only check Vue-related files
-  if [[ ! "$name" =~ \.(vue|cy\.ts|spec\.ts|cy\.js|spec\.js)$ ]]; then
+  if [[ "$name" != *.vue ]]; then
     return
   fi
 
@@ -74,9 +75,9 @@ check_vue() {
 
   # Check 2+ words (has uppercase letter after first char, or contains separator)
   # Simple check: has at least one uppercase letter after first position
-  if [[ "$base" =~ ^[A-Z][a-z]+$ ]]; then
+  if [[ ! "$base" =~ ^[A-Z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*$ ]]; then
     echo -e "  ${YELLOW}WARN${NC} 2+ words: $path ('$base' — Vue components should have 2+ words, e.g. 'LoginForm')"
-    VUE_ISSUES=$((VUE_ISSUES+1))
+    ISSUES=$((ISSUES+1))
   fi
 }
 
@@ -104,12 +105,7 @@ echo ""
 echo "═══════════════════════════════════════"
 if [[ $ISSUES -eq 0 ]]; then
   echo " All naming conventions valid ✓"
-elif [[ $ISSUES -eq 1 && $VUE_ISSUES -gt 0 ]]; then
-  echo " $VUE_ISSUES warning(s) (2+ words convention) ✓"
 else
   echo " $ISSUES issue(s) found ✗"
 fi
-echo "═══════════════════════════════════════"
-
-exit $ISSUES
-
+exit "$((ISSUES > 0))"
