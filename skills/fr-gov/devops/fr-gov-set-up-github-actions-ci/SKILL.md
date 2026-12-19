@@ -2,7 +2,7 @@
 
 name: fr-gov-set-up-github-actions-ci
 description: Basic lint-test-build pipeline, CI strategy
-version: 0.2.0
+version: 0.2.1
 license: MIT
 author: ynotopec
 platforms: [linux, macos, windows]
@@ -13,91 +13,22 @@ metadata:
 ---
 # Gouv-fr — CI GitHub Actions (base)
 
-Principes et gabarit de base. Pour assembler les workflows réutilisables de fabnum-cicd (build, scans, release-please,
-chart Helm, synchro Cloud Pi Native), utiliser le skill **`fr-gov-write-digital-factory-workflows`** (groupe `devops`).
+Principes et gabarit de base. Pour assembler les workflows réutilisables de fabnum-cicd (build, scans, release-please, chart Helm, synchro Cloud Pi Native), utiliser `fr-gov-write-digital-factory-workflows`.
 
 ## Quand utiliser
 
 - Poser une CI GitHub Actions de base : lint, tests, build.
 - Choisir entre pipeline maison et workflows réutilisables fabnum-cicd.
-
-Pour fabnum-cicd (scans, release, chart, synchro CPiN), voir
-`fr-gov-write-digital-factory-workflows`.
-
-## Principes
-
-CI/CD automatise les étapes de développement pour augmenter la fréquence de livraison.
-
-- **Pipeline runner** : GitHub Actions
-- [SonarQube](https://www.sonarsource.com/products/sonarqube/) — qualité du code ; [Trivy](https://trivy.dev/) — CVE des dépendances et images
-- **CI** : Lint → Tests (unitaires/intégration) → Build → Tests (E2E) → Qualité de code
-- **CD** : Scan CVE → Release (avec changelog) → Déploiement
+- Pour fabnum-cicd (scans, release, chart, synchro CPiN) → `fr-gov-write-digital-factory-workflows`.
 
 ## Checklist
 
-Progress:
-- [ ] Lint (ESLint/Ruff)
-- [ ] Tests unitaires (Vitest/pytest)
-- [ ] Build
-- [ ] Tests E2E (Playwright)
-- [ ] Scan SonarQube
-- [ ] Build + push Docker
-- [ ] Scan Trivy
-- [ ] Lint Helm + déploiement
-
-## Gabarit CI minimal (pnpm)
-
-```yaml
-name: CI
-on:
-  pull_request:
-    branches: ["**"]
-
-jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v6
-        with: { node-version: "24", cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v6
-        with: { node-version: "24", cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-
-  build:
-    needs: [lint, test]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v6
-        with: { node-version: "24", cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-```
-
-## Workflows réutilisables
-
-La Fabrique Numérique maintient [`dnum-mi/fabnum-cicd`](https://github.com/dnum-mi/fabnum-cicd) : privilégier ces
-workflows plutôt qu'un pipeline sur mesure (cohérence, scans de sécurité).
-Référence : `uses: dnum-mi/fabnum-cicd/.github/workflows/<nom>.yml@v0` — **jamais `@main`** (règle du repo) ; `@v0` est
-flottant et le dépôt est en `0.x`, figer sur `@v0.20` ou un SHA si besoin de stabilité.
-Le détail (catalogue, permissions, gabarits `ci.yml`/`cd.yml`, secrets, pièges) est dans `fr-gov-write-digital-factory-workflows`.
-
-## Pièges
-
-- **`--frozen-lockfile` en CI** — évite les changements de dépendances inattendus
-- **Cache du store pnpm** — accélère les runs
-- **Version de Node** — `24` (LTS) sur tous les jobs
-- **Versions d'actions** — pinner (`@v6` ici, SHA de préférence), jamais `@latest`, `@main` ni `@master`
-- **Trivy scanne l'image APRÈS le build** — elle doit exister
+- [ ] Chaîne CI : Lint (ESLint/Ruff) → Tests unitaires/intégration (Vitest/pytest) → Build → Tests E2E (Playwright) → Qualité de code (SonarQube)
+- [ ] Chaîne CD : Scan CVE Trivy → Release avec changelog → Déploiement (lint Helm inclus)
+- [ ] Privilégier les workflows réutilisables de [`dnum-mi/fabnum-cicd`](https://github.com/dnum-mi/fabnum-cicd) à un pipeline sur mesure (cohérence, scans de sécurité) ; référence `uses: dnum-mi/fabnum-cicd/.github/workflows/<nom>.yml@v0` — jamais `@main` (règle du repo) ; `@v0` flottant : figer sur `@v0.20` ou un SHA si besoin de stabilité
+- [ ] `pnpm install --frozen-lockfile` en CI (évite les changements de dépendances inattendus) + cache du store pnpm pour accélérer
+- [ ] Node `24` (LTS) sur tous les jobs
+- [ ] Actions tierces pinnées (`@v6` maximum ici, SHA de préférence) ; jamais `@latest`, `@main`, `@master`
+- [ ] Trivy scanne l'image **après** le build : l'image doit exister avant le scan
+- [ ] Docker build + push puis scan Trivy ; lint Helm avant déploiement
+- [ ] Gabarit minimal : jobs `lint` et `test` parallèles, `build` en `needs: [lint, test]` ; étapes : checkout, `pnpm/action-setup`, `actions/setup-node` avec `cache: pnpm`, install `--frozen-lockfile`, commande du job

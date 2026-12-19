@@ -2,7 +2,7 @@
 
 name: fr-gov-deploy-to-cloud-pi-native
 description: DSO console, GitLab mirror, ArgoCD, Vault, Kyverno
-version: 0.2.0
+version: 0.2.1
 license: MIT
 author: ynotopec
 platforms: [linux, macos, windows]
@@ -19,82 +19,26 @@ Faire passer une application de son dépôt GitHub à un namespace CPiN, et diag
 
 - Onboarder une application sur Cloud Pi Native : projet, dépôts, environnements.
 - Diagnostiquer un déploiement bloqué (miroir, ArgoCD, Vault, Kyverno).
+- Pour la CI seule → `fr-gov-set-up-cloud-pi-native-cicd` ; pour le chart → `fr-gov-create-helm-chart`.
 
-Pour la CI seule, voir `fr-gov-set-up-cloud-pi-native-cicd` ; pour le chart, `fr-gov-create-helm-chart`.
+## Checklist
 
-## Modèle mental
+- [ ] Application éligible : Linux, **stateless**, configuration par variables d'environnement (même image partout), **rootless**, filesystem en **lecture seule**, ports > 1024, logs sur stdout (JSON ou GELF), Dockerfile dans le dépôt — corriger d'abord ce qui manque ; la Service Team aide mais ne fait pas à la place (*Build it, You run it*)
+- [ ] Modèle mental respecté : chaîne **primaire** (GitHub, CI, releases) contrôle et publie ; GitLab DSO (secondaire) reconstruit, analyse, signe et pousse dans Harbor ; ArgoCD déploie le dépôt d'infra ; le flux part toujours du GitLab interne ; la **console** est la source de vérité — ce qui est modifié ailleurs est écrasé
+- [ ] Projet créé dans la console : un projet = une application, rattaché à une organisation ; **le nom ne peut plus changer** ; équipe et rôles ajoutés
+- [ ] Dépôts passés uniquement par la console (un reprovisionnement supprime les dépôts `plugin-managed` inconnus ; `mirror` et `infra-apps` protégés) : dépôt *applicatif* (Dockerfile + `.gitlab-ci-dso.yml`) et/ou *infra* (chart Helm, Kustomize, manifests — crée l'application ArgoCD) ; un seul dépôt peut jouer les deux rôles
+- [ ] Environnement = namespace ; type choisi (dev/staging/integration/prod → cluster et quotas) ; quotas CPU/RAM/GPU = **somme des `resources.limits`** de tous les pods ; la console crée namespace, `registry-pull-secret`, quotas et application ArgoCD
+- [ ] Révision, chemin et fichiers values réglés **dans la console**, pas dans l'UI ArgoCD ; fichiers `values-<env>.yaml`, `<env>` = nom de l'environnement
+- [ ] Boucle de livraison : tag d'image qui change à chaque commit/version → synchronisation vers le GitLab CPiN (`sync-cpin`, skill `fr-gov-write-digital-factory-workflows`) → pipeline DSO (analyse Sonar, build Kaniko, scan Trivy, push et signature dans Harbor ; modèle : [gitlab-ci-dso.yml](references/gitlab-ci-dso.yml)) → tag mis à jour dans le dépôt d'infra → ArgoCD applique (statut `Healthy` ; *REFRESH* = relire GitLab, *SYNC* = appliquer ; auto-sync désactivé ⇒ SYNC manuel)
+- [ ] Image de référence dans **Harbor** (construite et signée par la DSO), pas sur ghcr.io ; registres acceptés par Kyverno : docker.io, harbor, registry.redhat.io, quay.io, bitnami, ghcr.io ; image tierce seulement d'un registre public reconnu, jamais poussée depuis un poste
+- [ ] Secrets applicatifs via Vault/VSO (`VaultStaticSecret`, `vaultAuthRef: vault-auth`, mount `<organisation>-<projet>`) ou SOPS/age ; jamais en ConfigMap ni dans Git
+- [ ] Plusieurs branches/dépôts sur un environnement : fonctionnalité **Déploiements** (beta, console ≥ 9.25.0) ; dès qu'un déploiement existe il écrase la config des dépôts d'infra et les autres environnements ne sont plus régénérés — tout reporter avant d'en créer un
+- [ ] Observabilité : Loki/Grafana (logs 6 mois), Prometheus (métriques 1 an en prod), dashboards *as code* dans le dépôt `infra-observability` (branche `main`)
+- [ ] Avant de livrer : `helm template … | uv run --with pyyaml scripts/check-cpin-rules.py` (skill `fr-gov-create-helm-chart`) — règles en **audit en dev/preprod, bloquantes en prod** ; somme des `limits` ≤ quota ; NetworkPolicy pour tout flux hors règles injectées (same-namespace, ingress, logging, monitoring)
+- [ ] Bloqué ? Consulter [depannage.md](references/depannage.md) (symptôme → cause → action)
+- [ ] Inconnues à demander à la Service Team : route vs Ingress, quotas chiffrés, adresses de proxy ; le nom du fichier de pipeline (`.gitlab-ci-dso.yaml` vs `.yml`) varie selon les docs CPiN — vérifier sur votre instance
 
-Deux chaînes : la **primaire** (vos outils : GitHub, CI, releases) contrôle et publie ; la **secondaire** (GitLab DSO)
-reconstruit, analyse, signe et pousse dans Harbor ; **ArgoCD** déploie le dépôt d'infra.
-Le pont est la **synchronisation** : un déclencheur (`sync-cpin`, skill `fr-gov-write-digital-factory-workflows`) lance le pipeline `mirror` du
-GitLab interne, qui tire votre dépôt. Le flux part toujours du GitLab interne.
-La **console** est la source de vérité (projets, dépôts, environnements, ArgoCD) : ce qui est modifié ailleurs est
-ignoré ou écrasé.
+## Renvois
 
-## Avant de commencer : l'application est-elle éligible ?
-
-Linux, **stateless**, configuration par variables d'environnement (même image partout), **rootless**, système de
-fichiers en **lecture seule**, ports > 1024, logs sur stdout (JSON ou GELF), Dockerfile dans le dépôt, images de base
-publiques ou reconstruites par la plateforme.
-Si un point manque, le corriger d'abord ; la Service Team aide mais ne fait pas à la place (*Build it, You run it*).
-
-## Parcours dans la console
-
-1. **Projet** : un projet = une application, rattaché à une organisation ; **le nom ne peut plus changer**. Ajouter
-l'équipe et ses rôles.
-2. **Dépôts** : *applicatif* (Dockerfile + `.gitlab-ci-dso.yml`) et/ou *infra* (chart Helm, Kustomize, manifests ; crée
-l'application ArgoCD). Un seul dépôt peut jouer les deux rôles. Toujours par la console : un reprovisionnement supprime
-les dépôts `plugin-managed` qu'elle ne connaît pas (`mirror` et `infra-apps` sont protégés).
-3. **Environnement** : un environnement = un namespace. Choisir le type (dev/staging/integration/prod, qui donne le
-cluster et les quotas hors prod/prod) ; les quotas CPU/RAM/GPU valent la **somme des `resources.limits`** de tous les
-pods.
-   La console crée le namespace, le secret `registry-pull-secret`, les quotas et l'application ArgoCD.
-4. **Déploiement** : dans le dépôt d'infra, régler révision (branche/tag), chemin et fichiers values —
-`values-<env>.yaml`, `<env>` étant remplacé par le nom de l'environnement. À faire **dans la console**, pas dans l'UI
-ArgoCD.
-
-## Boucle de livraison
-
-1. Nouveau commit/version dans le dépôt applicatif, **tag d'image qui change** (SHA court ou version).
-2. Synchronisation vers le GitLab CPiN (déclencheur ou bouton « Lancer la synchronisation »).
-3. Pipeline DSO : lecture des secrets de chaîne, analyse Sonar, build Kaniko, scan Trivy, push et signature dans Harbor.
-Modèle : [`references/gitlab-ci-dso.yml`](references/gitlab-ci-dso.yml).
-4. Mise à jour du tag dans le dépôt d'infra (values), puis synchronisation de ce dépôt.
-5. ArgoCD applique. Statut attendu : `Healthy`. Boutons *REFRESH* (relire GitLab) et *SYNC* (appliquer).
-
-Tag inchangé ⇒ aucun diff ⇒ **aucun redéploiement**. Auto-sync désactivé ⇒ *SYNC* manuel obligatoire.
-
-## Décisions fréquentes
-
-| Question | Réponse |
-|----------|---------|
-| Où est l'image de référence ? | dans **Harbor** (construite et signée par la chaîne DSO), pas sur ghcr.io ; seuls
-docker.io, harbor, registry.redhat.io, quay.io, bitnami et ghcr.io sont acceptés par Kyverno |
-| Secrets applicatifs ? | Vault via VSO (`VaultStaticSecret`, `vaultAuthRef: vault-auth`, mount
-`<organisation>-<projet>`) ou SOPS/age ; jamais en ConfigMap ni dans Git |
-| Plusieurs branches/dépôts sur un environnement ? | fonctionnalité **Déploiements** (beta, console ≥ 9.25.0) ; dès
-qu'un déploiement existe il écrase la config des dépôts d'infra et les autres environnements ne sont plus régénérés :
-tout reporter avant d'en créer un |
-| Image tierce ? | seulement d'un registre public reconnu (ex. `bitnami/postgresql`) ; jamais poussée depuis un poste |
-| Logs, métriques, alertes ? | Loki/Grafana (logs 6 mois), Prometheus (métriques 1 an en prod), dashboards *as code*
-dans le dépôt `infra-observability` (branche `main`) |
-
-## Vérifier avant de livrer
-
-- Rendre le chart et contrôler les règles Kyverno : `helm template … | uv run --with pyyaml scripts/check-cpin-rules.py` (skill `fr-gov-create-helm-chart`). Les règles sont en **audit en dev/preprod et bloquantes en prod**.
-- Somme des `limits` ≤ quota de l'environnement ; NetworkPolicy pour tout flux hors règles injectées.
-
-## Si ça ne marche pas
-
-Voir [`references/depannage.md`](references/depannage.md) (symptôme → cause → action).
-
-## Limites connues
-
-- Les docs CPiN ne sont pas cohérentes sur le nom du fichier de pipeline (`.gitlab-ci-dso.yaml` dans « Démarrer », `gitlab-ci-dso.yml` ailleurs) et les catalogues de jobs Kaniko varient : vérifier sur votre instance.
-- L'étape qui met à jour le tag par environnement (dépôt de values séparé) n'est documentée nulle part dans les sources lues.
-- Route vs Ingress, quotas chiffrés et adresses de proxy ne sont pas documentés : les demander à la Service Team.
-
-## Pour aller plus loin
-
-- Source : [documentation officielle](https://cloud-pi-native.fr).
-- Skills liés (groupe `devops`) : `fr-gov-write-digital-factory-workflows` (CI/CD GitHub, `sync-cpin`), `fr-gov-create-helm-chart` (chart et vérification Kyverno).
+- Documentation officielle : [cloud-pi-native.fr](https://cloud-pi-native.fr)
+- Chart et vérification Kyverno : `fr-gov-create-helm-chart` ; CI/CD GitHub et `sync-cpin` : `fr-gov-write-digital-factory-workflows`

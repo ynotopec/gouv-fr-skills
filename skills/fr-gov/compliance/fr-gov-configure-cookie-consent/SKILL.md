@@ -2,7 +2,7 @@
 
 name: fr-gov-configure-cookie-consent
 description: Tarte au Citron, third-party cookies, consent theme
-version: 0.1.1
+version: 0.1.2
 license: MIT
 author: ynotopec
 platforms: [linux, macos, windows]
@@ -11,44 +11,24 @@ metadata:
     tags: [dsfr, cookie, tarteaucitron, rgpd, consent, management]
     related_skills: [fr-gov-set-up-design-system, fr-gov-check-web-compliance, fr-gov-secure-coding-rules]
 ---
-
 # Gouv-fr — Cookies et RGPD (Tarte au Citron)
 
 Thème DSFR pour le gestionnaire de consentement cookies Tarte au Citron.
 
 ## Quand utiliser
 
-- Un site DSFR a besoin d'un gestionnaire de cookies conforme RGPD.
-- Gérer les consentements cookies avec un design DSFR.
+- Un site DSFR a besoin d'un gestionnaire de cookies conforme RGPD avec un design DSFR.
 - Alternative au composant cookie natif du DSFR.
+- Ne pas utiliser pour : applications sans cookies tiers, gestion de données personnelles autre que les cookies.
 
-Don't use for: applications sans cookies tiers, gestion de données personnelles autre que les cookies.
+## Checklist
 
-## Prérequis
-
-- Tarte au Citron (tarteaucitron.js) disponible dans le projet
-- DSFR installé et configuré
-
-## Référence rapide
-```html
-<!-- Après les CSS/JS tarteaucitron, ajouter le thème DSFR : -->
-<link rel="stylesheet" href="css/dsfr-tarteaucitron.css">
-```
-
-## Procedure
-
-1. Copier les fichiers CSS du repo `dsfr-theme-tarteaucitron` dans le projet.
-2. Charger le CSS du thème APRES le CSS de tarteaucitron (sinon les styles ne sont pas écrasés).
-3. Configurer les services de cookies — doc : [tarteaucitron.io/fr](https://tarteaucitron.io/fr/).
-
-Critère de fin : la barre de cookies affiche les couleurs/typographie DSFR, pas le style par défaut.
-
-## Pièges
-- Le composant cookie natif du DSFR est en développement : solution intermédiaire à prévoir.
-- L'ordre de chargement des CSS est impératif (tarteaucitron d'abord, thème ensuite).
-- Le thème réduit la police d'icônes aux 3 glyphes utilisés (optimisation du chargement) : ne pas ajouter de classes d'icônes hors de cette sous-police sans vérifier leur rendu.
-
-## Vérification
-- La barre de cookies apparaît stylée aux couleurs DSFR.
-- Chaque service choisi (accepter/refuser) configure bien tarteaucitron.
-- Le consentement s'enregistre et persiste entre les pages (cookie `tarteaucitron` présent).
+- [ ] Prérequis : tarteaucitron.js présent dans le projet ; DSFR installé et configuré (`fr-gov-set-up-design-system`)
+- [ ] Copier les fichiers CSS du thème depuis le repo `dsfr-theme-tarteaucitron` dans le projet
+- [ ] Charger le CSS du thème APRÈS le CSS de tarteaucitron — ordre impératif, sinon les styles ne sont pas écrasés
+- [ ] Configurer les services de cookies — doc : [tarteaucitron.io/fr](https://tarteaucitron.io/fr/)
+- [ ] Ne pas ajouter de classes d'icônes hors de la sous-police à 3 glyphes du thème sans vérifier leur rendu
+- [ ] Vérifier : la barre de cookies affiche les couleurs/typographie DSFR, pas le style par défaut
+- [ ] Vérifier : chaque service choisi (accepter/refuser) configure bien tarteaucitron
+- [ ] Vérifier : le consentement s'enregistre et persiste entre les pages (cookie `tarteaucitron` présent)
+- [ ] Composant cookie natif du DSFR encore en développement : prévoir une solution intermédiaire

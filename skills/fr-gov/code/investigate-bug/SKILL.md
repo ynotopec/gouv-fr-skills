@@ -2,7 +2,7 @@
 
 name: investigate-bug
 description: Root cause hypotheses, reproduction, fallback plan
-version: 1.0.0
+version: 1.0.1
 license: MIT
 author: ynotopec
 platforms: [linux, macos, windows]
@@ -12,40 +12,26 @@ metadata:
     related_skills: [ship-a-dev-task, review-code]
 ---
 
-
 # Gouv-fr — Investigation de bug
 
-Avant d'écrire **une seule ligne de code**, produire :
+Avant d'écrire **une seule ligne de code**, produire symptôme, hypothèses et plan B.
 
 ## Quand utiliser
 
 - Un bug est signalé : régression, comportement inattendu, test rouge, incident.
 - Avant de modifier du code « pour corriger » sans cause établie.
 
-Le skill impose 2-3 hypothèses et un plan B **avant** tout correctif.
+## Checklist
 
-## 1. Symptôme observé
-Une phrase factuelle, sans interprétation. Ce que l'utilisateur a vu / ce que les logs disent.
+- [ ] Symptôme observé : une phrase factuelle, sans interprétation (ce que l'utilisateur a vu, ce que disent les logs)
+- [ ] Si le symptôme est ambigu ou second-hand : demander un repro avant d'aller plus loin
+- [ ] 2-3 hypothèses de cause racine, numérotées, classées par probabilité décroissante, chacune avec : **mécanisme** (pourquoi ça produirait ce symptôme), **signal de confirmation** (log, query, ligne de code à observer), **probabilité a priori** (élevée / moyenne / faible) et pourquoi
+- [ ] Hypothèse choisie pour l'instruction + justification (coût d'instruction × probabilité)
+- [ ] Plan B : si l'hypothèse #1 est invalidée, laquelle suivre et comment basculer sans repartir de zéro
+- [ ] Vérifier la documentation du projet (ou `tasks/lessons.md`) : ce bug appartient-il à une classe déjà cataloguée ? Si oui, appliquer le pattern documenté avant d'inventer
 
-> Si le symptôme est ambigu ou second-hand, demander un repro avant d'aller plus loin.
+## Anti-patterns
 
-## 2. Trois hypothèses de cause racine
-Numérotées, classées par probabilité décroissante. Chacune avec :
-- **Mécanisme** : pourquoi ça produirait ce symptôme
-- **Signal de confirmation** : ce qu'il faudrait observer pour valider (log, query, ligne de code)
-- **Probabilité a priori** : élevée / moyenne / faible — et pourquoi
-
-## 3. Hypothèse choisie + justification
-Laquelle on instruit en premier et pourquoi (coût d'instruction × probabilité).
-
-## 4. Plan B
-Si l'hypothèse #1 est invalidée, quelle est la suivante et comment on bascule sans repartir de zéro.
-
-## 5. Avant de coder
-- Vérifier dans la documentation du projet (ou `tasks/lessons.md`) : ce bug appartient-il à une classe déjà cataloguée ?
-- Si oui : appliquer le pattern documenté avant d'inventer.
-
-## Anti-patterns à éviter
 - Shotgun debugging (tester des fix sans hypothèse)
 - Sauter à la solution sans formuler le mécanisme
 - Marquer le job `failed` agressivement (cf. mémoire pipeline antipatterns)

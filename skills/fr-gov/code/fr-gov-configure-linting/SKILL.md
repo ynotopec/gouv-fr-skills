@@ -2,7 +2,7 @@
 
 name: fr-gov-configure-linting
 description: ESLint flat config, Ruff, EditorConfig, typography
-version: 0.1.1
+version: 0.1.2
 license: MIT
 author: ynotopec
 platforms: [linux, macos, windows]
@@ -17,139 +17,17 @@ metadata:
 Conventions de lint et formattage pour les projets JavaScript/TypeScript et Python de la Fabrique Numérique.
 
 ## Quand utiliser
-- Configurer le lint d'un projet neuf ou existant
-- Résoudre des problèmes de lint
-- Standardiser le formattage dans un projet
 
-## Prérequis
-- ESLint ≥ 9 (flat config obligatoire)
-- VS Code avec l'extension ESLint
-- Ruff pour les projets Python
+- Configurer le lint d'un projet neuf ou existant ; résoudre des problèmes de lint ; standardiser le formattage.
+- Ne pas utiliser pour : choix de la stack (`fr-gov-choose-tech-stack`), conventions de code (`fr-gov-project-conventions`).
 
-## Comment lancer
-- `pnpm lint` — vérification du lint
-- `pnpm format` — auto-correction
-- `uv run ruff check` — lint Python
-- `uv run ruff format` — format Python
+## Checklist
 
-## Référence rapide — EditorConfig
-
-Fichier `.editorconfig` à la racine :
-```ini
-root = true
-[*]
-indent_style = space
-indent_size = 2
-end_of_line = lf
-charset = utf-8
-trim_trailing_whitespace = true
-insert_final_newline = true
-[*.md]
-trim_trailing_whitespace = false
-```
-
-## Référence rapide — ESLint (JS/TS)
-
-### Installation
-```bash
-pnpm add -D eslint @antfu/eslint-config
-```
-
-### Configuration (`eslint.config.js`)
-```javascript
-import antfu from '@antfu/eslint-config'
-
-export default antfu({
-  rules: {
-    'style/comma-dangle': ['error', 'always-multiline'],
-    'no-irregular-whitespace': 'off',
-  },
-})
-```
-
-### Règles à surcharger systématiquement
-- `style/comma-dangle` : `['error', 'always-multiline']`
-- `no-irregular-whitespace` : `'off'` (espace fine insécable pour le français)
-
-### VS Code settings (`.vscode/settings.json`)
-```json
-{
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
-  },
-  "eslint.format.enable": true,
-  "eslint.validate": ["javascript", "typescript", "vue"]
-}
-```
-
-### Scripts package.json
-```json
-{
-  "lint": "eslint .",
-  "format": "eslint . --fix"
-}
-```
-
-### NestJS — config supplémentaire
-Dans `tsconfig.json` :
-```json
-{
-  "compilerOptions": {
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true
-  }
-}
-```
-
-Règles ESLint à ajuster pour NestJS :
-```javascript
-rules: {
-  '@typescript-eslint/no-unused-vars': 'warn',
-  '@typescript-eslint/no-explicit-any': 'off',
-}
-```
-
-## Référence rapide — Ruff (Python)
-
-### Installation
-```bash
-uv add --dev ruff
-```
-
-### Configuration (`pyproject.toml`)
-```toml
-[tool.ruff]
-line-length = 88
-target-version = "py312"
-
-[tool.ruff.lint]
-select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM"]
-ignore = ["E501"]
-
-[tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-```
-
-Dans un `ruff.toml` dédié, retirer le préfixe `tool.ruff` : `line-length` et `target-version` à la
-racine, `[lint]` et `[format]` au lieu de `[tool.ruff.lint]` et `[tool.ruff.format]`.
-
-### Commandes
-```bash
-uv run ruff check .
-uv run ruff format .
-```
-
-## Pièges
-- ESLint remplace Prettier — ne pas installer les deux
-- Flat config (`eslint.config.js`) depuis ESLint v9 — `.eslintrc` est déprécié
-- `no-irregular-whitespace` doit être `'off'` pour permettre les espaces fines insécables
-- Ruff `E501` ignoré car géré par le formatter (line-length dans `[tool.ruff]`)
-- Pour les projets monorepo, la config ESLint doit être au niveau workspace root
-
-## Vérification
-- `pnpm lint` retourne 0 erreurs
-- `pnpm format` n'écrit aucun changement
-- `uv run ruff check` retourne 0 erreurs (Python)
-- VS Code auto-format à la sauvegarde
-
+- [ ] JS/TS : ESLint ≥ 9 en flat config (`eslint.config.js`, `.eslintrc` déprécié) avec `@antfu/eslint-config` seul — ESLint remplace Prettier, ne pas installer les deux
+- [ ] Règles à surcharger systématiquement : `style/comma-dangle: ['error', 'always-multiline']` ; `no-irregular-whitespace: 'off'` (et `vue/no-irregular-whitespace`) pour les espaces fines insécables du français
+- [ ] Scripts : `"lint": "eslint ."`, `"format": "eslint . --fix"` ; VS Code : `source.fixAll.eslint: explicit` à la sauvegarde, `eslint.format.enable: true`, validate javascript/typescript/vue
+- [ ] NestJS : `experimentalDecorators` + `emitDecoratorMetadata` dans `tsconfig.json` ; règles ajustées `@typescript-eslint/no-unused-vars: 'warn'`, `no-explicit-any: 'off'`
+- [ ] Python : Ruff via `uv add --dev ruff` ; `pyproject.toml` : `line-length = 88`, `target-version = "py312"`, select `E,W,F,I,N,UP,B,C4,SIM`, ignore `E501` (géré par le formatter) ; dans un `ruff.toml` dédié, retirer le préfixe `tool.ruff`
+- [ ] `.editorconfig` à la racine : espaces indent 2, LF, UTF-8, pas d'espace en fin de ligne, newline final ; exception `trim_trailing_whitespace = false` pour `*.md`
+- [ ] Monorepo : config ESLint au niveau racine du workspace
+- [ ] Validation : `pnpm lint` retourne 0 erreur, `pnpm format` n'écrit aucun changement, `uv run ruff check .` retourne 0 erreur (Python)
