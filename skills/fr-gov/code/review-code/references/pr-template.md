@@ -1,7 +1,7 @@
 # Modèle de corps de pull request
 
-À utiliser pour toute PR produite en appliquant le skill (voir « Livraison des
-changements » dans `SKILL.md`). Remplacer les `<chevrons>` ; ne supprimer
+À utiliser pour toute PR produite en appliquant le skill (voir l'item « Livraison »
+de la checklist dans `SKILL.md`). Remplacer les `<chevrons>` ; ne supprimer
 aucune section — écrire « N/A » avec une justification si une section est sans
 objet. Le trailer `Assisted-by` figure aussi dans chaque commit de la branche.
 
