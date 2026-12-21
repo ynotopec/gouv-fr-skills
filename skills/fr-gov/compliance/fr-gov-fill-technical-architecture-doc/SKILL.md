@@ -2,7 +2,7 @@
 
 name: fr-gov-fill-technical-architecture-doc
 description: DAT ministériel, repository evidence, Markdown template
-version: 1.0.1
+version: 1.0.2
 license: MIT
 author: ynotopec
 platforms: [linux, macos, windows]
@@ -11,64 +11,35 @@ metadata:
     tags: [gouv-fr, homologation, dat, aipd, modele, conformite]
     related_skills: [fr-gov-render-technical-architecture-docx, fr-gov-secure-coding-rules]
 ---
-
-
 # Gouv-fr — Homologation (DAT)
 
-Cette skill **embarque** le modèle et le prompt de référence. Les artefacts vivent à côté de ce
-fichier :
-
-```
-skills/fr-gov/compliance/fr-gov-fill-technical-architecture-doc/
-├── SKILL.md          # ce fichier (loader)
-├── CHANGELOG.md      # versions des modèles/prompts (tags vX.Y du contenu)
-└── dat/
-    ├── PROMPT_coding_assistant_DAT.md   # prompt de référence — fait foi
-    └── MODELE_DAT.docx            # modèle Word
-```
-
-D'autres types de documents s'ajouteront sous leurs propres répertoires (`aipd/`, `homologation/`…),
-même convention.
+La skill embarque le modèle et le prompt de référence dans `dat/` ; les versions du contenu vivent dans `CHANGELOG.md`.
 
 ## Quand utiliser
 
 - Préparer un DAT à partir du code et des manifestes du dépôt courant.
 - Rassembler les éléments d'homologation avant le rendu du livrable.
+- Ne couvre que le DAT : AIPD et dossier complet non pris en charge ; pour le rendu Word, enchaîner sur `fr-gov-render-technical-architecture-docx`.
 
-Ne couvre que le DAT : AIPD et dossier complet ne sont pas pris en charge.
-Pour le rendu Word, enchaîner sur `fr-gov-render-technical-architecture-docx`.
+## Checklist
 
-## Étapes
+- [ ] Identifier le type de document depuis les arguments (défaut : DAT) ; si le type n'a pas encore de répertoire dans la skill, le signaler et s'arrêter
+- [ ] Lire `CHANGELOG.md` pour connaître la version courante du modèle/prompt et la mentionner dans le document produit
+- [ ] Lire le prompt embarqué `dat/PROMPT_coding_assistant_DAT.md` et le suivre intégralement : il fait foi, ne pas le paraphraser ni l'abréger
+- [ ] Cible = repo courant (le service à homologuer) ; détecter son nom
+- [ ] Sortie `.docx` construite SUR le modèle `dat/MODELE_DAT.docx`, sinon Markdown fidèle à la structure du modèle
+- [ ] Écrire la sortie dans `private/` à la racine du repo cible (créer le dossier si besoin, ex. `private/DAT_«service»_v0.1.docx`) ; jamais committée ; `homologation-output/` est déprécié
+- [ ] AVANT d'écrire : garantir que le `.gitignore` du repo cible ignore `private/` ; si l'entrée manque, l'ajouter sous `# Sorties locales sensibles (audit, homologation) — ne pas committer`
+- [ ] Lecture seule sur le service : aucune branche, aucun push, aucune modification de fichier source
+- [ ] Ne jamais inventer : donnée manquante → `[À CONFIRMER]` ; choix de conception ou responsabilité socle/plateforme → `N/A — …` (pas `[À CONFIRMER]`)
+- [ ] Aucune valeur réelle dans le document : pas d'IP/port d'écoute réel/hôte/clé/bucket ; désigner par nom de composant ; matrice des flux = port standard du protocole (443/5432/4318…)
+- [ ] LLM01 (injection de prompt) APPLICABLE dès que le service transmet du contenu non maîtrisé à un LLM, même sans modèle hébergé (cf. `harden-repo-before-pentest`)
+- [ ] Tracer les sources (`# source: helm/values.yaml`) en annexe « Provenance » supprimable
 
-1. **Identifier le type de document** depuis les arguments (défaut : **DAT**).
-   - DAT → prompt `dat/PROMPT_coding_assistant_DAT.md` + modèle `dat/MODELE_DAT.docx`.
-   - Si le type demandé n'a pas encore de répertoire dans la skill, le signaler et s'arrêter.
-2. **Lire `CHANGELOG.md`** (racine de la skill) pour connaître la version courante du modèle/prompt
-   et la mentionner dans le document produit.
-3. **Lire le prompt embarqué et le suivre intégralement.** Il fait foi : rôle, règles impératives,
-   méthode de découverte, format de sortie. Ne pas le paraphraser ni l'abréger — l'appliquer.
-4. **Cible = repo courant** (le service à homologuer). Détecte le nom du service ; sortie `.docx`
-   construite SUR le modèle, sinon Markdown fidèle à la structure du modèle.
-5. **Sortie dans `private/` — jamais committée.** Écris les documents produits dans `private/` à la
-   racine du repo cible (crée le dossier s'il n'existe pas), ex. `private/DAT_«service»_v0.1.docx`.
-   **AVANT d'écrire**, garantis que le `.gitignore` du repo cible ignore `private/` (documents
-   d'homologation = archi interne, ne jamais committer) ; si l'entrée manque, l'ajouter sous
-   `# Sorties locales sensibles (audit, homologation) — ne pas committer`. L'ancien
-   `homologation-output/` est **déprécié** : tout va désormais dans `private/`.
+## Renvois
 
-## Garde-fous (rappel — le prompt source les détaille)
-- **Lecture seule sur le service** : aucune branche, aucun push, aucune modif de fichier source.
-- **Ne jamais inventer** : donnée manquante → `[À CONFIRMER]` ; choix de conception ou responsabilité
-  socle/plateforme → `N/A — …` (pas `[À CONFIRMER]`).
-- **Aucune valeur réelle** dans le document : pas d'IP/port d'écoute réel/hôte/clé/token/bucket ;
-  désigner par nom de composant ; matrice des flux = **port standard** du protocole (443/5432/4318…).
-- **LLM01 (injection de prompt) APPLICABLE** dès que le service transmet du contenu non maîtrisé à un
-  LLM, même s'il n'héberge aucun modèle. (cf. skill `harden-repo-before-pentest` pour l'audit technique.)
-- **Tracer les sources** (`# source: helm/values.yaml`) en annexe « Provenance » supprimable.
-
-## Maintenance du contenu de référence
-Le modèle/prompt évoluent **ici** désormais. À chaque changement : éditer `dat/…`, ajouter une entrée
-dans `CHANGELOG.md` (format `vMAJEUR.MINEUR`), committer. Plus de synchro avec un dépôt externe.
+- Prompt de référence : [PROMPT_coding_assistant_DAT.md](dat/PROMPT_coding_assistant_DAT.md) ; modèle Word : `dat/MODELE_DAT.docx`
+- Versions du modèle/prompt : `CHANGELOG.md` (format `vMAJEUR.MINEUR`) ; à chaque changement : éditer `dat/…` puis ajouter une entrée
 
 ---
 

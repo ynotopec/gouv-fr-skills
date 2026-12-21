@@ -64,7 +64,7 @@ employer ⚠️ pour masquer une absence de preuve : utiliser ◻️.
 
 Si un élément indispensable est ❌ ou ◻️ et empêche une décision sûre :
 effectuer le **balayage critique** (secrets, injection, contrôle d'accès,
-destruction de données, dépendance suspecte — voir SKILL.md), rendre
+destruction de données, dépendance suspecte — voir `revue.md`), rendre
 **NON RÉVISABLE**, marquer les contrôles restants ◻️, et lister exactement ce
 qu'il faut fournir ou découper pour reprendre.
 
@@ -167,7 +167,7 @@ qu'il faut fournir ou découper pour reprendre.
   (recommander d'instaurer la convention) ; convention en place → ❌ si du code
   généré n'est pas déclaré ; ◻️ si l'usage de l'IA ne peut pas être établi ;
   N/A si aucune assistance n'est connue et qu'aucune politique ne l'exige.
-  (Voir la calibration dans SKILL.md.) Ne pas inventer l'identité ou le modèle
+  (Voir la calibration dans `revue.md`.) Ne pas inventer l'identité ou le modèle
   d'un agent : écrire « non exposé par l'environnement ». `Assisted-by` est
   documenté pour le noyau Linux mais n'est pas une norme universelle :
   <https://www.kernel.org/doc/html/next/process/coding-assistants.html>.

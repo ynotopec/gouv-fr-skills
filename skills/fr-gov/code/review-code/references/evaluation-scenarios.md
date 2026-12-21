@@ -1,7 +1,7 @@
 # Scénarios d'évaluation du skill
 
-Utiliser ces cas après toute évolution du skill (voir « Faire évoluer le
-skill » dans `SKILL.md`). Fournir à l'agent uniquement le scénario et les
+Utiliser ces cas après toute évolution du skill (voir « Évolutions » dans
+`UPSTREAM.md`). Fournir à l'agent uniquement le scénario et les
 artefacts bruts pendant l'essai ; comparer ensuite sa sortie aux invariants
 attendus.
 

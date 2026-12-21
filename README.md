@@ -143,6 +143,11 @@ n'est jamais supprimée par l'installateur. `--migrate` fonctionne aussi avec
   voisins ; détailler les conditions et exclusions dans `## Quand utiliser`.
 - Chaque skill porte une section `## Quand utiliser` (déclencheurs, et
   « Ne pas utiliser pour » quand un skill voisin traite le sujet)
+- Chaque skill expose une `## Checklist` (contrôles obligatoires, items `- [ ]`) ;
+  `## Checklist conditionnelle` regroupe les obligations propres à un contexte
+  (ex. Fastify), `## Checklist optionnelle` les choix facultatifs. Omettre les
+  sections inutiles. Chaque section présente doit avoir ses propres cases hors
+  des exemples de code. La CI vérifie leur présence, leur ordre et leur unicité.
 - Le workflow `Security` analyse l'historique complet avec Gitleaks ; les fichiers de secrets et le répertoire local `private/` sont ignorés par Git
 - Le champ `name:` de chaque skill correspond à son dossier, en kebab-case minuscule
   conforme au motif `^[a-z0-9]+(-[a-z0-9]+)*$` exigé par les validateurs de skills
@@ -160,10 +165,30 @@ Contrôle rapide de conformité :
 find skills/fr-gov -mindepth 2 -maxdepth 2 -type d \
   -exec sh -c '[ "$(basename "$1")" = "$(basename "$(dirname "$1")")" ] && echo "$1"' _ {} \;
 
+python3 scripts/check-skill-checklists.py
+python3 skills/fr-gov/devops/fr-gov-set-up-github-actions-ci/scripts/check-pins.py .  # PyYAML
 ./scripts/test-install-skills.sh
 ```
 
 Voir [`REVIEW.md`](REVIEW.md) pour le rapport de revue complet.
+
+### Exécuter les contrôles depuis le projet cible
+
+`SKILL_DIR` désigne le chemin absolu du dossier contenant le `SKILL.md` indiqué,
+pas la racine du projet. Exemple depuis la racine du catalogue :
+
+```bash
+catalogue="$PWD/skills/fr-gov"
+cd /chemin/du/projet || exit 1
+SKILL_DIR="$catalogue/code/fr-gov-project-conventions"
+bash "$SKILL_DIR/scripts/check-project.sh"  # branche courante et nommage
+python3 "$catalogue/code/write-adr/scripts/next-adr.py" docs/adr  # suggestion sans écriture
+python3 "$catalogue/devops/fr-gov-set-up-github-actions-ci/scripts/check-pins.py" .  # PyYAML
+```
+
+Après installation, utiliser le chemin réel du skill (sans groupe avec `--flat`).
+Le contrôle des références GitHub vérifie leur forme et la cohérence des versions
+fabnum-cicd, pas leur provenance. Les actions locales et images Docker sont exclues.
 
 ### Audits adaptés au projet
 
@@ -245,4 +270,3 @@ workflows CI, etc.) restent des prérequis à vérifier selon le besoin.
 ## Workflow
 
 Voir [`WORKFLOW.md`](WORKFLOW.md) — règle d'or : `bash .github/workflows/save-workflow.sh "<motif>"` avant tout gros changement.
-
